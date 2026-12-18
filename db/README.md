@@ -7,7 +7,7 @@ SRS plus `import_batches` and `agent_runs`, for the eight-table assignment.
 
 ## Tables
 
-See the [PNG ER diagram](../resource/SalesGenie_ER_Diagram.png) for a ready-to-view image, the [SVG diagram](../resource/SalesGenie_ER_Diagram.svg) for a scalable version, or [ER_DIAGRAM.md](./ER_DIAGRAM.md) for the Mermaid source.
+See [ER_DIAGRAM.md](./ER_DIAGRAM.md) for the Mermaid entity-relationship diagram.
 
 | Table | Purpose |
 |---|---|
@@ -19,6 +19,8 @@ See the [PNG ER diagram](../resource/SalesGenie_ER_Diagram.png) for a ready-to-v
 | `conversation_summaries` | Summary, key points, and action items |
 | `import_batches` | CSV import counters and row-level validation errors |
 | `agent_runs` | Workflow status and checkpoint reference, without prompts or secrets |
+| `users` | Normalized email, Argon2 password hash, role, and administrator review status |
+| `auth_sessions` | Hashed bearer tokens with expiration and revocation timestamps |
 
 Child records for insights, scores, drafts, and activities are deleted with a
 lead. Conversation summaries and agent-run metadata are retained with a null
@@ -50,15 +52,27 @@ To remove the schema in the disposable local database:
 alembic downgrade base
 ```
 
-Load the repeatable synthetic lead set after applying the migration:
+Load the repeatable set of 35 synthetic demo leads after applying the migration.
+Each lead is linked to a company insight, qualification and readiness scores,
+an unsent outreach draft, an example activity, and a conversation summary.
+The contacts, account details, notes, and engagement history are fictional;
+they use reserved `.test` email addresses and are not real prospect data.
+CRM sync logs and operational records are not fabricated by the seed command.
 
 ```powershell
 python -m db.seed
 ```
 
 The seed command is restricted to SQLite or a local PostgreSQL database named
-`salesgenie_dev`; it refuses other database targets and inserts no real prospect
-data.
+`salesgenie_dev`; for Docker Compose it also accepts the internal `postgres`
+service hostname only for that database. It refuses other database targets and
+inserts no real prospect data.
+
+To load the demo set into the Compose PostgreSQL database, use:
+
+```powershell
+docker compose run --rm backend python -m db.seed
+```
 
 ## PostgreSQL with Docker Compose (PowerShell)
 

@@ -1,6 +1,6 @@
 # SalesGenie detailed database ER diagram
 
-The [PNG ER image](../resource/SalesGenie_ER_Diagram.png) is ready to view or submit; the [SVG version](../resource/SalesGenie_ER_Diagram.svg) stays sharp when resized. Both show all columns, SQL types, nullability, primary/foreign keys, and relationships from the initial Alembic migration.
+This Mermaid diagram shows the tables, columns, SQL types, nullability, keys, and relationships from the initial Alembic migration.
 
 ```mermaid
 erDiagram
@@ -31,6 +31,7 @@ erDiagram
         int score "0 to 100"
         text rationale
         json factors "default empty object"
+        json recommendation "nullable for Milestone 1 scores; Alembic revision 0002"
         timestamptz created_at
     }
     OUTREACH_DRAFTS {
@@ -94,7 +95,7 @@ stored in `leads`. A lead can have zero or many related records. Insights,
 scores, outreach drafts, and activities are deleted with a lead. Conversation
 summaries and agent-run records remain, with `lead_id` set to `NULL`.
 
-The image and model intentionally show all database columns; implementation
-constraints are also reflected in `alembic/versions/0001_initial_schema.py`.
-Lead lifecycle values and the duplicate-matching policy remain subject to team
-approval.
+The model and migration define the database constraints in
+`alembic/versions/0001_initial_schema.py`. The requester reports team approval
+of the selected lifecycle values and duplicate-matching policy; formal
+requirements/API sign-off remains pending.
